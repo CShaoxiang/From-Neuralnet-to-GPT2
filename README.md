@@ -28,16 +28,28 @@ python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
+The editable install reads `pyproject.toml` and installs the project dependencies,
+including PyTorch.
+
 On macOS or Linux, activate the environment with:
 
 ```sh
 source .venv/bin/activate
 ```
 
-Launch the notebook from the repository root:
+Launch Jupyter from the directory containing the notebooks and `value.py` so
+that Python can import the shared class:
 
 ```sh
-python -m jupyter notebook neural-nets-from-scratch/src/neuralnets/Backpropagation.ipynb
+Set-Location neural-nets-from-scratch\src\neuralnets
+python -m jupyter notebook
+```
+
+On macOS or Linux:
+
+```sh
+cd neural-nets-from-scratch/src/neuralnets
+python -m jupyter notebook
 ```
 
 The notebook uses Graphviz to draw computation graphs. The Python dependency is
@@ -45,13 +57,44 @@ included in the project dependencies; install the Graphviz system application
 and make sure its `dot` executable is available on your `PATH` for graph
 rendering.
 
+## Reusing the `Value` class
+
+The scalar autograd implementation lives in
+`neural-nets-from-scratch/src/neuralnets/value.py` and is shared by the
+notebooks. Import it with:
+
+```python
+from value import Value
+```
+
+For code that initializes values randomly, import Python's `random` module
+separately:
+
+```python
+import random
+from value import Value
+
+weight = Value(random.uniform(-1, 1))
+```
+
+For example, the class can build a computation graph and calculate a gradient:
+
+```python
+x = Value(2.0)
+y = (x * x + 3).tanh()
+y.backward()
+print(y.data, x.grad)
+```
+
 ## Project layout
 
 ```text
 From-Neuralnet-to-GPT2/
 ├── neural-nets-from-scratch/
 │   └── src/neuralnets/
-│       └── Backpropagation.ipynb
+│       ├── Backpropagation.ipynb
+│       ├── BackpropagationPytorch.ipynb
+│       └── value.py
 ├── pyproject.toml
 └── README.md
 ```
